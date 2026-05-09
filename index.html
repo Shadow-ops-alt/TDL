@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TDL Restaurant & Bar — Tandoor Dinning & Lounge</title>
+<meta name="description" content="TDL Restaurant & Bar — authentic Nepali, Indian and Tandoor cuisine. Dine in, order online, or reserve a table." />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            50:  '#fff5f0',
+            100: '#ffe4d6',
+            200: '#fcc2a3',
+            300: '#f59872',
+            400: '#ec6d44',
+            500: '#d94a23',
+            600: '#b8351a',
+            700: '#8f2614',
+            800: '#5e1a0e',
+            900: '#3a110a',
+          },
+          cream: '#fdf6ee',
+          ink: '#1a1310',
+        },
+        fontFamily: {
+          serif: ['"Playfair Display"','serif'],
+          display: ['"Cormorant Garamond"','serif'],
+          sans: ['Inter','system-ui','sans-serif'],
+        },
+        keyframes: {
+          floaty: { '0%,100%':{transform:'translateY(0)'}, '50%':{transform:'translateY(-6px)'} },
+          fadeup: { '0%':{opacity:0,transform:'translateY(20px)'}, '100%':{opacity:1,transform:'translateY(0)'} },
+          shimmer:{ '0%':{backgroundPosition:'-200% 0'}, '100%':{backgroundPosition:'200% 0'} },
+        },
+        animation: {
+          floaty: 'floaty 4s ease-in-out infinite',
+          fadeup: 'fadeup .8s ease-out both',
+          shimmer:'shimmer 3s linear infinite',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #fdf6ee; color: #1a1310; }
+  .font-serif { font-family: 'Playfair Display', serif; }
+  .font-display { font-family: 'Cormorant Garamond', serif; }
+
+  /* Hero gradient + texture */
+  .hero-bg {
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(236,109,68,.35), transparent 60%),
+      radial-gradient(900px 500px at 0% 20%, rgba(143,38,20,.55), transparent 60%),
+      linear-gradient(135deg, #3a110a 0%, #5e1a0e 40%, #8f2614 100%);
+  }
+  .grain::before {
+    content:''; position:absolute; inset:0; pointer-events:none; opacity:.08;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2' seed='5'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/></svg>");
+  }
+
+  /* Reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* Menu card hover */
+  .dish-card { transition: transform .35s ease, box-shadow .35s ease; }
+  .dish-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -16px rgba(143,38,20,.35); }
+
+  /* Cart drawer */
+  .drawer { transition: transform .4s cubic-bezier(.22,.8,.27,1); }
+  .drawer.closed { transform: translateX(110%); }
+
+  /* Pulse dot */
+  .live-dot { box-shadow: 0 0 0 0 rgba(217,74,35,.7); animation: pulse 2s infinite; }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(217,74,35,.7); }
+    70%  { box-shadow: 0 0 0 12px rgba(217,74,35,0); }
+    100% { box-shadow: 0 0 0 0 rgba(217,74,35,0); }
+  }
+
+  /* Decorative divider */
+  .ornament { display:flex; align-items:center; gap:.75rem; color:#b8351a; }
+  .ornament::before, .ornament::after { content:''; height:1px; flex:1; background: linear-gradient(90deg, transparent, #b8351a55, transparent); }
+
+  /* Scrollbar (subtle) */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #b8351a55; border-radius: 999px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* Toast */
+  .toast { transition: opacity .3s, transform .3s; }
+  .toast.hide { opacity: 0; transform: translateY(20px); pointer-events:none; }
+
+  /* Tag chip */
+  .chip { background: #fff5f0; color:#8f2614; border:1px solid #fcc2a3; }
+
+  /* Photo card */
+  .photo {
+    background-size: cover; background-position: center;
+    border-radius: 1rem;
+  }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- ======= NAV ======= -->
+<header class="fixed top-0 inset-x-0 z-40">
+  <div id="nav" class="transition-all duration-300 backdrop-blur-md bg-cream/70 border-b border-brand-200/40">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-md bg-brand-600 grid place-items-center text-cream font-serif text-lg shadow-md">T</span>
+        <span class="font-serif text-xl tracking-wide text-ink">TDL <span class="text-brand-600">Restaurant & Bar</span></span>
+      </a>
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-ink/80">
+        <a href="#menu" class="hover:text-brand-600">Menu</a>
+        <a href="#story" class="hover:text-brand-600">Our Story</a>
+        <a href="#gallery" class="hover:text-brand-600">Gallery</a>
+        <a href="#visit" class="hover:text-brand-600">Visit</a>
+        <a href="#reserve" class="hover:text-brand-600">Reserve</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button onclick="openCart()" class="relative inline-flex items-center gap-2 rounded-full border border-brand-300 bg-white px-3 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M6 6L5 3H2"/></svg>
+          <span class="hidden sm:inline">Cart</span>
+          <span id="cart-count" class="absolute -top-1 -right-1 hidden min-w-[20px] h-5 rounded-full bg-brand-600 text-white text-[11px] font-bold grid place-items-center px-1">0</span>
+        </button>
+        <a href="#order" class="hidden sm:inline-flex rounded-full bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 text-sm font-semibold shadow-sm">Order Online</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ======= HERO ======= -->
+<section class="relative hero-bg text-cream overflow-hidden">
+  <div class="grain absolute inset-0"></div>
+  <div class="max-w-7xl mx-auto px-5 lg:px-8 pt-32 pb-24 lg:pt-40 lg:pb-32 grid lg:grid-cols-12 gap-10 relative">
+    <div class="lg:col-span-7 animate-fadeup">
+      <div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3 py-1 text-xs font-medium tracking-wider uppercase">
+        <span class="w-2 h-2 rounded-full bg-brand-400 live-dot"></span>
+        Open today · 11:00 AM – 11:00 PM
+      </div>
+      <h1 class="mt-6 font-serif text-5xl sm:text-6xl lg:text-7xl leading-[1.05] tracking-tight">
+        Where the <span class="text-brand-300 italic">tandoor</span><br/>
+        meets tradition.
+      </h1>
+      <p class="mt-6 max-w-xl text-cream/80 text-lg leading-relaxed">
+        Hand-spiced Nepali, Indian & Tandoori plates served alongside a bar that knows its way around a sundowner. Come for dinner — stay for the lounge.
+      </p>
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a href="#order" class="inline-flex items-center gap-2 rounded-full bg-brand-500 hover:bg-brand-400 text-white px-6 py-3 font-semibold shadow-lg shadow-brand-900/40">
+          Order Online
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#reserve" class="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white px-6 py-3 font-semibold backdrop-blur">
+          Reserve a Table
+        </a>
+        <a href="tel:+9779800000000" class="inline-flex items-center gap-2 text-cream/80 hover:text-white px-2 py-3 font-medium">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/></svg>
+          +977 980-000-0000
+        </a>
+      </div>
+
+      <div class="mt-10 grid grid-cols-3 max-w-md gap-6 text-cream/80">
+        <div>
+          <div class="font-serif text-3xl text-white">12<span class="text-brand-300">+</span></div>
+          <div class="text-xs uppercase tracking-wider mt-1">Years serving</div>
+        </div>
+        <div>
+          <div class="font-serif text-3xl text-white">4.7<span class="text-brand-300">★</span></div>
+          <div class="text-xs uppercase tracking-wider mt-1">Google rating</div>
+        </div>
+        <div>
+          <div class="font-serif text-3xl text-white">60<span class="text-brand-300">+</span></div>
+          <div class="text-xs uppercase tracking-wider mt-1">Signature dishes</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 relative">
+      <div class="relative aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl shadow-black/40 border border-white/10 animate-fadeup"
+           style="background-image: linear-gradient(180deg, rgba(58,17,10,0) 40%, rgba(58,17,10,.85)), url('https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?q=80&w=1200&auto=format&fit=crop'); background-size:cover; background-position:center;">
+        <div class="absolute bottom-0 inset-x-0 p-6">
+          <div class="text-xs uppercase tracking-[0.2em] text-brand-300">Tonight's special</div>
+          <div class="font-serif text-2xl mt-1">Lal Maas Tandoori Platter</div>
+          <div class="text-cream/70 text-sm mt-1">Slow-cooked Rajasthani lamb with tandoor naan, served with saffron rice.</div>
+        </div>
+      </div>
+      <div class="absolute -left-6 -bottom-6 hidden md:block bg-cream text-ink rounded-2xl p-4 w-56 shadow-xl animate-floaty">
+        <div class="flex items-center gap-2 text-brand-600 text-xs font-semibold uppercase tracking-wider">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.39 6.95H22l-5.8 4.21L18.59 20 12 15.77 5.41 20l2.39-6.84L2 8.95h7.61z"/></svg>
+          Loved by locals
+        </div>
+        <div class="font-serif text-lg mt-1">"Best momos and tandoor in town."</div>
+        <div class="text-xs text-ink/60 mt-1">— Anjana K., Google review</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- bottom feature strip -->
+  <div class="border-t border-white/10 bg-black/20 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8 py-4 grid grid-cols-2 md:grid-cols-4 gap-6 text-cream/80 text-sm">
+      <div class="flex items-center gap-3"><span class="text-brand-300">●</span> Halal-friendly kitchen</div>
+      <div class="flex items-center gap-3"><span class="text-brand-300">●</span> Live music every Friday</div>
+      <div class="flex items-center gap-3"><span class="text-brand-300">●</span> Free Wi-Fi & parking</div>
+      <div class="flex items-center gap-3"><span class="text-brand-300">●</span> Private events up to 80 guests</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= STORY ======= -->
+<section id="story" class="py-24 lg:py-32 bg-cream">
+  <div class="max-w-7xl mx-auto px-5 lg:px-8 grid lg:grid-cols-12 gap-12 items-center">
+    <div class="lg:col-span-5 reveal">
+      <div class="ornament text-xs uppercase tracking-[0.3em] font-semibold">Our Story</div>
+      <h2 class="font-serif text-4xl lg:text-5xl mt-4 leading-tight">A family kitchen, opened to the world.</h2>
+      <p class="mt-6 text-ink/70 leading-relaxed">
+        TDL — Tandoor Dinning & Lounge — started as a six-table joint with one tandoor and a recipe book passed down three generations. Today we serve over a thousand guests a week, but every plate still leaves the kitchen the same way it did on day one: hand-spiced, fire-kissed, and made with care.
+      </p>
+      <p class="mt-4 text-ink/70 leading-relaxed">
+        Our menu draws from the hills of Nepal, the streets of Delhi, and the smoky tandoors of Punjab — all reimagined for a long, lazy evening with people you love.
+      </p>
+      <div class="mt-8 flex items-center gap-6">
+        <div class="flex -space-x-2">
+          <div class="w-10 h-10 rounded-full border-2 border-cream bg-cover" style="background-image:url('https://i.pravatar.cc/80?img=12')"></div>
+          <div class="w-10 h-10 rounded-full border-2 border-cream bg-cover" style="background-image:url('https://i.pravatar.cc/80?img=32')"></div>
+          <div class="w-10 h-10 rounded-full border-2 border-cream bg-cover" style="background-image:url('https://i.pravatar.cc/80?img=47')"></div>
+          <div class="w-10 h-10 rounded-full border-2 border-cream bg-cover" style="background-image:url('https://i.pravatar.cc/80?img=68')"></div>
+        </div>
+        <div class="text-sm text-ink/70">
+          <div class="font-semibold text-ink">2,400+ happy regulars</div>
+          this year alone.
+        </div>
+      </div>
+    </div>
+    <div class="lg:col-span-7 reveal">
+      <div class="grid grid-cols-6 grid-rows-6 gap-3 h-[28rem]">
+        <div class="col-span-4 row-span-4 photo" style="background-image:url('https://images.unsplash.com/photo-1565557623262-b51c2513a641?q=80&w=1200&auto=format&fit=crop')"></div>
+        <div class="col-span-2 row-span-3 photo" style="background-image:url('https://images.unsplash.com/photo-1601050690597-df0568f70950?q=80&w=900&auto=format&fit=crop')"></div>
+        <div class="col-span-2 row-span-3 photo" style="background-image:url('https://images.unsplash.com/photo-1604908554049-01ef00ec45cb?q=80&w=900&auto=format&fit=crop')"></div>
+        <div class="col-span-3 row-span-2 photo" style="background-image:url('https://images.unsplash.com/photo-1626777553635-3b8e8b6b1b9e?q=80&w=900&auto=format&fit=crop')"></div>
+        <div class="col-span-3 row-span-2 photo" style="background-image:url('https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=900&auto=format&fit=crop')"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= MENU / ORDER ======= -->
+<section id="menu" class="relative py-24 lg:py-32 bg-gradient-to-b from-cream to-brand-50">
+  <div id="order" class="max-w-7xl mx-auto px-5 lg:px-8">
+    <div class="text-center reveal">
+      <div class="ornament max-w-xs mx-auto text-xs uppercase tracking-[0.3em] font-semibold">The Menu</div>
+      <h2 class="font-serif text-4xl lg:text-5xl mt-4">Order online — cooked fresh, delivered hot.</h2>
+      <p class="mt-4 text-ink/70 max-w-2xl mx-auto">Tap any dish to add it to your cart. Delivery in 30–45 min within 5 km, or pick up from the lounge.</p>
+    </div>
+
+    <!-- Category tabs -->
+    <div class="mt-10 flex justify-center">
+      <div id="cat-tabs" class="inline-flex flex-wrap justify-center gap-2 rounded-full bg-white p-1.5 border border-brand-200 shadow-sm">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- Dish grid -->
+    <div id="dish-grid" class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- filled by JS -->
+    </div>
+
+    <div class="mt-12 text-center text-ink/60 text-sm reveal">
+      Showing a curated selection · <a href="#" class="text-brand-600 font-semibold underline-offset-4 hover:underline">View full menu (60+ dishes)</a>
+    </div>
+  </div>
+</section>
+
+<!-- ======= GALLERY ======= -->
+<section id="gallery" class="py-24 lg:py-32 bg-ink text-cream">
+  <div class="max-w-7xl mx-auto px-5 lg:px-8">
+    <div class="flex items-end justify-between flex-wrap gap-6 reveal">
+      <div>
+        <div class="ornament text-xs uppercase tracking-[0.3em] font-semibold !text-brand-300">Gallery</div>
+        <h2 class="font-serif text-4xl lg:text-5xl mt-4">A look inside the lounge.</h2>
+      </div>
+      <a href="#" class="text-brand-300 hover:text-brand-200 text-sm font-semibold">Follow us on Instagram →</a>
+    </div>
+    <div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="aspect-[3/4] photo" style="background-image:url('https://images.unsplash.com/photo-1514933651103-005eec06c04b?q=80&w=900&auto=format&fit=crop')"></div>
+      <div class="aspect-[3/4] photo md:mt-10" style="background-image:url('https://images.unsplash.com/photo-1543353071-10c8ba85a904?q=80&w=900&auto=format&fit=crop')"></div>
+      <div class="aspect-[3/4] photo" style="background-image:url('https://images.unsplash.com/photo-1552566626-52f8b828add9?q=80&w=900&auto=format&fit=crop')"></div>
+      <div class="aspect-[3/4] photo md:mt-10" style="background-image:url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=900&auto=format&fit=crop')"></div>
+      <div class="aspect-[3/4] photo md:mt-10" style="background-image:url('https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=900&auto=format&fit=crop')"></div>
+      <div class="aspect-[3/4] photo" style="background-image:url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=900&auto=format&fit=crop')"></div>
+      <div class="aspect-[3/4] photo md:mt-10" style="background-image:url('https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?q=80&w=900&auto=format&fit=crop')"></div>
+      <div class="aspect-[3/4] photo" style="background-image:url('https://images.unsplash.com/photo-1600891964599-f61ba0e24092?q=80&w=900&auto=format&fit=crop')"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= TESTIMONIALS ======= -->
+<section class="py-24 bg-cream">
+  <div class="max-w-7xl mx-auto px-5 lg:px-8">
+    <div class="text-center reveal">
+      <div class="ornament max-w-xs mx-auto text-xs uppercase tracking-[0.3em] font-semibold">Loved By</div>
+      <h2 class="font-serif text-4xl lg:text-5xl mt-4">What our guests say.</h2>
+    </div>
+    <div class="mt-12 grid md:grid-cols-3 gap-6">
+      <!-- card -->
+      <div class="reveal bg-white rounded-2xl p-7 border border-brand-100 shadow-sm">
+        <div class="text-brand-500">★★★★★</div>
+        <p class="mt-4 font-display text-2xl leading-snug">"The lal maas was the closest thing I've had to my grandmother's. Genuinely emotional."</p>
+        <div class="mt-6 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-cover" style="background-image:url('https://i.pravatar.cc/80?img=23')"></div>
+          <div><div class="font-semibold">Suman Rai</div><div class="text-xs text-ink/60">Google · 2 weeks ago</div></div>
+        </div>
+      </div>
+      <div class="reveal bg-white rounded-2xl p-7 border border-brand-100 shadow-sm">
+        <div class="text-brand-500">★★★★★</div>
+        <p class="mt-4 font-display text-2xl leading-snug">"Booked the lounge for my birthday — staff treated 30 of us like family. Insane food."</p>
+        <div class="mt-6 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-cover" style="background-image:url('https://i.pravatar.cc/80?img=49')"></div>
+          <div><div class="font-semibold">Priya Sharma</div><div class="text-xs text-ink/60">Facebook · 1 month ago</div></div>
+        </div>
+      </div>
+      <div class="reveal bg-white rounded-2xl p-7 border border-brand-100 shadow-sm">
+        <div class="text-brand-500">★★★★★</div>
+        <p class="mt-4 font-display text-2xl leading-snug">"Order arrived hot, packaging was top tier, momos still steaming. 10/10."</p>
+        <div class="mt-6 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-cover" style="background-image:url('https://i.pravatar.cc/80?img=11')"></div>
+          <div><div class="font-semibold">Aakash Thapa</div><div class="text-xs text-ink/60">Foodmandu · 3 weeks ago</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= RESERVATIONS ======= -->
+<section id="reserve" class="relative py-24 lg:py-32 overflow-hidden">
+  <div class="absolute inset-0 hero-bg"></div>
+  <div class="grain absolute inset-0"></div>
+  <div class="relative max-w-7xl mx-auto px-5 lg:px-8 grid lg:grid-cols-2 gap-12 text-cream">
+    <div class="reveal">
+      <div class="ornament !text-brand-300 text-xs uppercase tracking-[0.3em] font-semibold">Reservations</div>
+      <h2 class="font-serif text-4xl lg:text-5xl mt-4">Reserve your table tonight.</h2>
+      <p class="mt-4 text-cream/80 max-w-md">Walk-ins welcome, but Friday and Saturday tables go fast. We'll confirm your booking on WhatsApp within 5 minutes.</p>
+      <ul class="mt-8 space-y-3 text-cream/80">
+        <li class="flex items-start gap-3"><span class="text-brand-300 mt-1">✓</span> Free cancellation up to 2 hours before</li>
+        <li class="flex items-start gap-3"><span class="text-brand-300 mt-1">✓</span> Birthday & anniversary surprises on request</li>
+        <li class="flex items-start gap-3"><span class="text-brand-300 mt-1">✓</span> Private dining room for 8–80 guests</li>
+      </ul>
+    </div>
+    <form id="reserve-form" class="reveal bg-white/95 text-ink rounded-3xl p-8 shadow-2xl">
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="block">
+          <span class="text-xs uppercase tracking-wider font-semibold text-ink/70">Name</span>
+          <input required type="text" class="mt-1 w-full rounded-lg border border-brand-200 px-4 py-3 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none"/>
+        </label>
+        <label class="block">
+          <span class="text-xs uppercase tracking-wider font-semibold text-ink/70">Phone</span>
+          <input required type="tel" class="mt-1 w-full rounded-lg border border-brand-200 px-4 py-3 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none"/>
+        </label>
+        <label class="block">
+          <span class="text-xs uppercase tracking-wider font-semibold text-ink/70">Date</span>
+          <input required type="date" class="mt-1 w-full rounded-lg border border-brand-200 px-4 py-3 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none"/>
+        </label>
+        <label class="block">
+          <span class="text-xs uppercase tracking-wider font-semibold text-ink/70">Time</span>
+          <input required type="time" class="mt-1 w-full rounded-lg border border-brand-200 px-4 py-3 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none"/>
+        </label>
+        <label class="block sm:col-span-2">
+          <span class="text-xs uppercase tracking-wider font-semibold text-ink/70">Guests</span>
+          <select class="mt-1 w-full rounded-lg border border-brand-200 px-4 py-3 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none">
+            <option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5 guests</option><option>6 guests</option><option>8+ guests</option>
+          </select>
+        </label>
+        <label class="block sm:col-span-2">
+          <span class="text-xs uppercase tracking-wider font-semibold text-ink/70">Special requests</span>
+          <textarea rows="3" class="mt-1 w-full rounded-lg border border-brand-200 px-4 py-3 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none" placeholder="Birthday cake, allergies, window seat..."></textarea>
+        </label>
+      </div>
+      <button class="mt-6 w-full rounded-full bg-brand-600 hover:bg-brand-700 text-white px-6 py-3.5 font-semibold shadow-lg shadow-brand-900/20">
+        Request Reservation
+      </button>
+      <p class="mt-3 text-xs text-ink/60 text-center">Demo form · we'll wire this to your booking system next.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ======= VISIT ======= -->
+<section id="visit" class="py-24 lg:py-32 bg-cream">
+  <div class="max-w-7xl mx-auto px-5 lg:px-8 grid lg:grid-cols-2 gap-12">
+    <div class="reveal">
+      <div class="ornament text-xs uppercase tracking-[0.3em] font-semibold">Visit Us</div>
+      <h2 class="font-serif text-4xl lg:text-5xl mt-4">Find the lounge.</h2>
+      <div class="mt-8 grid sm:grid-cols-2 gap-6 text-ink/80">
+        <div>
+          <div class="text-xs uppercase tracking-wider font-semibold text-brand-700">Address</div>
+          <div class="mt-1 leading-relaxed">Lakeside Marg, Ward 6<br/>Pokhara, Nepal</div>
+        </div>
+        <div>
+          <div class="text-xs uppercase tracking-wider font-semibold text-brand-700">Hours</div>
+          <div class="mt-1 leading-relaxed">Mon – Sun<br/>11:00 AM – 11:00 PM</div>
+        </div>
+        <div>
+          <div class="text-xs uppercase tracking-wider font-semibold text-brand-700">Phone</div>
+          <div class="mt-1"><a class="hover:text-brand-600" href="tel:+9779800000000">+977 980-000-0000</a></div>
+        </div>
+        <div>
+          <div class="text-xs uppercase tracking-wider font-semibold text-brand-700">Email</div>
+          <div class="mt-1"><a class="hover:text-brand-600" href="mailto:hello@tdlrestaurant.com">hello@tdlrestaurant.com</a></div>
+        </div>
+      </div>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#" class="inline-flex items-center gap-2 rounded-full bg-ink text-white px-5 py-3 text-sm font-semibold hover:bg-brand-700">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>
+          Get Directions
+        </a>
+        <a href="#" class="inline-flex items-center gap-2 rounded-full border border-brand-300 px-5 py-3 text-sm font-semibold text-brand-700 hover:bg-brand-50">
+          WhatsApp Us
+        </a>
+      </div>
+    </div>
+    <div class="reveal rounded-3xl overflow-hidden shadow-xl border border-brand-100">
+      <iframe loading="lazy" class="w-full h-[28rem]" src="https://www.openstreetmap.org/export/embed.html?bbox=83.94%2C28.20%2C84.00%2C28.24&amp;layer=mapnik" style="border:0"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ======= CTA STRIP ======= -->
+<section class="bg-brand-600 text-white">
+  <div class="max-w-7xl mx-auto px-5 lg:px-8 py-12 grid md:grid-cols-2 gap-8 items-center">
+    <div>
+      <h3 class="font-serif text-3xl lg:text-4xl">Hungry? Skip the queue.</h3>
+      <p class="text-white/80 mt-2">Order now — fresh from the tandoor to your door.</p>
+    </div>
+    <div class="flex flex-wrap md:justify-end gap-3">
+      <a href="#order" class="inline-flex items-center gap-2 rounded-full bg-white text-brand-700 px-6 py-3 font-semibold hover:bg-cream">Order Online</a>
+      <a href="#reserve" class="inline-flex items-center gap-2 rounded-full bg-brand-700 hover:bg-brand-800 px-6 py-3 font-semibold border border-white/20">Reserve Table</a>
+    </div>
+  </div>
+</section>
+
+<!-- ======= FOOTER ======= -->
+<footer class="bg-ink text-cream/80">
+  <div class="max-w-7xl mx-auto px-5 lg:px-8 py-16 grid md:grid-cols-4 gap-10">
+    <div class="md:col-span-2">
+      <div class="flex items-center gap-3">
+        <span class="w-10 h-10 rounded-md bg-brand-600 grid place-items-center text-cream font-serif text-xl">T</span>
+        <span class="font-serif text-2xl text-white">TDL Restaurant & Bar</span>
+      </div>
+      <p class="mt-4 max-w-md text-cream/60">Tandoor Dinning & Lounge — hand-spiced Nepali, Indian and Tandoori cuisine since 2013.</p>
+      <div class="mt-6 flex gap-3">
+        <a href="#" aria-label="Facebook" class="w-10 h-10 grid place-items-center rounded-full border border-cream/15 hover:bg-brand-700 hover:border-brand-700">f</a>
+        <a href="#" aria-label="Instagram" class="w-10 h-10 grid place-items-center rounded-full border border-cream/15 hover:bg-brand-700 hover:border-brand-700">◎</a>
+        <a href="#" aria-label="TikTok" class="w-10 h-10 grid place-items-center rounded-full border border-cream/15 hover:bg-brand-700 hover:border-brand-700">♪</a>
+      </div>
+    </div>
+    <div>
+      <div class="text-white font-semibold">Explore</div>
+      <ul class="mt-4 space-y-2 text-cream/70">
+        <li><a class="hover:text-white" href="#menu">Menu</a></li>
+        <li><a class="hover:text-white" href="#story">Our Story</a></li>
+        <li><a class="hover:text-white" href="#gallery">Gallery</a></li>
+        <li><a class="hover:text-white" href="#reserve">Reservations</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="text-white font-semibold">Contact</div>
+      <ul class="mt-4 space-y-2 text-cream/70">
+        <li>Lakeside Marg, Pokhara</li>
+        <li>+977 980-000-0000</li>
+        <li>hello@tdlrestaurant.com</li>
+        <li>Open daily · 11AM–11PM</li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-cream/50">
+      <div>© 2026 TDL Restaurant & Bar. All rights reserved.</div>
+      <div>Crafted by <a href="#" class="text-brand-300 hover:text-white font-semibold">Weblyne Agency</a></div>
+    </div>
+  </div>
+</footer>
+
+</main>
+
+<!-- ======= CART DRAWER ======= -->
+<aside id="cart" class="drawer closed fixed top-0 right-0 h-full w-full sm:w-[26rem] bg-white shadow-2xl z-50 flex flex-col">
+  <div class="p-5 border-b border-brand-100 flex items-center justify-between">
+    <div>
+      <div class="font-serif text-2xl">Your Order</div>
+      <div class="text-xs text-ink/60">Delivery in 30–45 min</div>
+    </div>
+    <button onclick="closeCart()" class="w-9 h-9 grid place-items-center rounded-full hover:bg-brand-50 text-ink/70">✕</button>
+  </div>
+  <div id="cart-items" class="flex-1 overflow-auto p-5 space-y-4"></div>
+  <div id="cart-empty" class="flex-1 grid place-items-center text-center p-10 text-ink/60">
+    <div>
+      <div class="text-5xl">🍽️</div>
+      <div class="mt-3 font-serif text-xl text-ink">Your cart is empty</div>
+      <div class="mt-1 text-sm">Pick a few favorites from the menu.</div>
+      <button onclick="closeCart()" class="mt-6 rounded-full bg-brand-600 text-white px-5 py-2.5 text-sm font-semibold hover:bg-brand-700">Browse menu</button>
+    </div>
+  </div>
+  <div id="cart-foot" class="hidden border-t border-brand-100 p-5 space-y-3 bg-cream">
+    <div class="flex justify-between text-sm text-ink/70"><span>Subtotal</span><span id="sub">Rs. 0</span></div>
+    <div class="flex justify-between text-sm text-ink/70"><span>Delivery</span><span>Rs. 80</span></div>
+    <div class="flex justify-between text-sm text-ink/70"><span>VAT (13%)</span><span id="vat">Rs. 0</span></div>
+    <div class="flex justify-between font-serif text-2xl pt-2 border-t border-brand-100"><span>Total</span><span id="total">Rs. 0</span></div>
+    <button onclick="checkout()" class="w-full rounded-full bg-brand-600 hover:bg-brand-700 text-white px-6 py-3.5 font-semibold shadow-lg shadow-brand-900/20">Checkout</button>
+  </div>
+</aside>
+<div id="cart-overlay" onclick="closeCart()" class="fixed inset-0 bg-black/40 z-40 hidden"></div>
+
+<!-- ======= CHECKOUT MODAL ======= -->
+<div id="modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/60">
+  <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center shadow-2xl">
+    <div class="w-16 h-16 mx-auto rounded-full bg-brand-100 grid place-items-center">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#b8351a" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+    </div>
+    <div class="font-serif text-3xl mt-5">Order placed!</div>
+    <div class="text-ink/70 mt-2">We've sent a confirmation to your phone. Estimated arrival: <span class="font-semibold text-ink">35 minutes</span>.</div>
+    <div class="mt-6 rounded-2xl bg-cream p-4 text-left text-sm">
+      <div class="flex justify-between"><span class="text-ink/60">Order #</span><span class="font-semibold">TDL-<span id="order-id">8429</span></span></div>
+      <div class="flex justify-between mt-1"><span class="text-ink/60">Total paid</span><span class="font-semibold" id="paid-total">Rs. 0</span></div>
+    </div>
+    <button onclick="closeModal()" class="mt-6 w-full rounded-full bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 font-semibold">Close</button>
+    <div class="text-xs text-ink/40 mt-3">This is a prototype — no real order was placed.</div>
+  </div>
+</div>
+
+<!-- ======= TOAST ======= -->
+<div id="toast" class="toast hide fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] bg-ink text-white px-5 py-3 rounded-full shadow-lg text-sm font-medium"></div>
+
+<script>
+// ============== MENU DATA ==============
+const MENU = [
+  // Tandoor
+  { id:'t1', cat:'Tandoor', name:'Tandoori Chicken (Half)', desc:'Yogurt-marinated, charcoal-fired, served with mint chutney.', price:520, tag:'Bestseller', img:'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?q=80&w=900&auto=format&fit=crop' },
+  { id:'t2', cat:'Tandoor', name:'Sheekh Kebab Platter', desc:'Hand-minced lamb skewers with caramelised onions.', price:480, tag:'Spicy', img:'https://images.unsplash.com/photo-1633237308525-cd587cf71926?q=80&w=900&auto=format&fit=crop' },
+  { id:'t3', cat:'Tandoor', name:'Paneer Tikka', desc:'Cottage cheese cubes, capsicum, tandoor smoke.', price:390, tag:'Veg', img:'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?q=80&w=900&auto=format&fit=crop' },
+
+  // Mains
+  { id:'m1', cat:'Mains', name:'Lal Maas', desc:'Slow-cooked Rajasthani lamb in mathania chilli gravy.', price:680, tag:'Chef\'s pick', img:'https://images.unsplash.com/photo-1574484184081-afea8a62f9e6?q=80&w=900&auto=format&fit=crop' },
+  { id:'m2', cat:'Mains', name:'Butter Chicken', desc:'Tandoori chicken in tomato-cashew velvet.', price:540, tag:'Mild', img:'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?q=80&w=900&auto=format&fit=crop' },
+  { id:'m3', cat:'Mains', name:'Dal Makhani', desc:'24-hour slow-simmered black lentils, finished with cream.', price:340, tag:'Veg', img:'https://images.unsplash.com/photo-1626777553635-3b8e8b6b1b9e?q=80&w=900&auto=format&fit=crop' },
+
+  // Nepali
+  { id:'n1', cat:'Nepali', name:'Chicken Momo (10pc)', desc:'Steamed dumplings, tomato-sesame achaar.', price:260, tag:'Bestseller', img:'https://images.unsplash.com/photo-1626776876729-bab4369a5a5a?q=80&w=900&auto=format&fit=crop' },
+  { id:'n2', cat:'Nepali', name:'Thakali Thali', desc:'Dal, bhat, tarkari, gundruk, masu — the full plate.', price:520, tag:'Hearty', img:'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?q=80&w=900&auto=format&fit=crop' },
+  { id:'n3', cat:'Nepali', name:'Sekuwa Platter', desc:'Himalayan-style charcoal-grilled pork, beaten rice, achaar.', price:560, tag:'Smoky', img:'https://images.unsplash.com/photo-1625944525533-473d1a2e2f01?q=80&w=900&auto=format&fit=crop' },
+
+  // Breads & rice
+  { id:'b1', cat:'Breads & Rice', name:'Garlic Naan', desc:'Tandoor-fired, brushed with herbed butter.', price:90, tag:'Veg', img:'https://images.unsplash.com/photo-1601050690597-df0568f70950?q=80&w=900&auto=format&fit=crop' },
+  { id:'b2', cat:'Breads & Rice', name:'Saffron Pulao', desc:'Basmati, kesar, fried onions, cashew.', price:240, tag:'Veg', img:'https://images.unsplash.com/photo-1596797038530-2c107229654b?q=80&w=900&auto=format&fit=crop' },
+  { id:'b3', cat:'Breads & Rice', name:'Lachha Paratha', desc:'Layered whole-wheat flatbread.', price:110, tag:'Veg', img:'https://images.unsplash.com/photo-1626100134240-ff31bb6f6db1?q=80&w=900&auto=format&fit=crop' },
+
+  // Bar
+  { id:'d1', cat:'Bar', name:'Mango Lassi', desc:'Alphonso pulp, hung curd, cardamom dust.', price:180, tag:'Cold', img:'https://images.unsplash.com/photo-1626202373052-9cb6c41ab8b9?q=80&w=900&auto=format&fit=crop' },
+  { id:'d2', cat:'Bar', name:'Old Fashioned', desc:'Bourbon, demerara, orange peel.', price:520, tag:'Cocktail', img:'https://images.unsplash.com/photo-1551751299-1b51cab2694c?q=80&w=900&auto=format&fit=crop' },
+  { id:'d3', cat:'Bar', name:'Masala Chai', desc:'Hand-pulled, double-strength, with rusks.', price:90, tag:'Hot', img:'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?q=80&w=900&auto=format&fit=crop' },
+];
+
+// ============== STATE ==============
+const cart = new Map(); // id -> {item, qty}
+let activeCat = 'All';
+
+// ============== RENDER MENU ==============
+function renderTabs(){
+  const cats = ['All', ...new Set(MENU.map(d=>d.cat))];
+  const tabs = document.getElementById('cat-tabs');
+  tabs.innerHTML = cats.map(c => `
+    <button onclick="setCat('${c}')" data-cat="${c}"
+      class="px-4 py-2 rounded-full text-sm font-semibold transition
+      ${c===activeCat ? 'bg-brand-600 text-white shadow' : 'text-ink/70 hover:bg-brand-50'}">
+      ${c}
+    </button>`).join('');
+}
+function setCat(c){ activeCat = c; renderTabs(); renderDishes(); }
+
+function renderDishes(){
+  const grid = document.getElementById('dish-grid');
+  const list = activeCat==='All' ? MENU : MENU.filter(d=>d.cat===activeCat);
+  grid.innerHTML = list.map(d => {
+    const inCart = cart.get(d.id)?.qty || 0;
+    return `
+      <article class="dish-card bg-white rounded-2xl overflow-hidden border border-brand-100 shadow-sm flex flex-col">
+        <div class="relative aspect-[4/3] bg-cover bg-center" style="background-image:url('${d.img}')">
+          ${d.tag ? `<span class="absolute top-3 left-3 chip text-[11px] font-semibold px-2.5 py-1 rounded-full">${d.tag}</span>` : ''}
+        </div>
+        <div class="p-5 flex-1 flex flex-col">
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="font-serif text-xl">${d.name}</h3>
+            <div class="font-serif text-lg text-brand-700 whitespace-nowrap">Rs. ${d.price}</div>
+          </div>
+          <p class="text-ink/60 text-sm mt-2 flex-1">${d.desc}</p>
+          <div class="mt-4">
+            ${inCart === 0
+              ? `<button onclick="addToCart('${d.id}')" class="w-full rounded-full bg-ink text-white py-2.5 text-sm font-semibold hover:bg-brand-700 transition">+ Add to cart</button>`
+              : `<div class="flex items-center justify-between bg-brand-50 rounded-full p-1">
+                   <button onclick="changeQty('${d.id}',-1)" class="w-9 h-9 rounded-full bg-white border border-brand-200 grid place-items-center font-bold text-brand-700">−</button>
+                   <span class="font-semibold">${inCart} in cart</span>
+                   <button onclick="changeQty('${d.id}',1)" class="w-9 h-9 rounded-full bg-brand-600 text-white grid place-items-center font-bold">+</button>
+                 </div>`}
+          </div>
+        </div>
+      </article>`;
+  }).join('');
+}
+
+// ============== CART ==============
+function addToCart(id){
+  const item = MENU.find(d=>d.id===id);
+  const cur = cart.get(id);
+  if (cur) cur.qty++; else cart.set(id, { item, qty:1 });
+  toast(`${item.name} added`);
+  updateCartUI();
+  renderDishes();
+}
+function changeQty(id, delta){
+  const cur = cart.get(id);
+  if (!cur) return;
+  cur.qty += delta;
+  if (cur.qty <= 0) cart.delete(id);
+  updateCartUI();
+  renderDishes();
+}
+function totals(){
+  let sub = 0;
+  for (const {item, qty} of cart.values()) sub += item.price * qty;
+  const delivery = sub > 0 ? 80 : 0;
+  const vat = Math.round(sub * 0.13);
+  const total = sub + delivery + vat;
+  return { sub, delivery, vat, total };
+}
+function updateCartUI(){
+  const count = [...cart.values()].reduce((a,b)=>a+b.qty, 0);
+  const badge = document.getElementById('cart-count');
+  badge.textContent = count;
+  badge.classList.toggle('hidden', count === 0);
+
+  const items = document.getElementById('cart-items');
+  const empty = document.getElementById('cart-empty');
+  const foot  = document.getElementById('cart-foot');
+
+  if (count === 0) {
+    items.classList.add('hidden'); empty.classList.remove('hidden'); foot.classList.add('hidden');
+  } else {
+    items.classList.remove('hidden'); empty.classList.add('hidden'); foot.classList.remove('hidden');
+    items.innerHTML = [...cart.values()].map(({item, qty}) => `
+      <div class="flex gap-3 items-center">
+        <div class="w-16 h-16 rounded-xl bg-cover bg-center shrink-0" style="background-image:url('${item.img}')"></div>
+        <div class="flex-1 min-w-0">
+          <div class="font-serif text-base truncate">${item.name}</div>
+          <div class="text-xs text-ink/60">Rs. ${item.price}</div>
+          <div class="mt-2 inline-flex items-center bg-cream rounded-full">
+            <button onclick="changeQty('${item.id}',-1)" class="w-7 h-7 grid place-items-center rounded-full hover:bg-brand-100">−</button>
+            <span class="px-2 text-sm font-semibold">${qty}</span>
+            <button onclick="changeQty('${item.id}',1)" class="w-7 h-7 grid place-items-center rounded-full hover:bg-brand-100">+</button>
+          </div>
+        </div>
+        <div class="font-semibold text-sm whitespace-nowrap">Rs. ${item.price * qty}</div>
+      </div>`).join('');
+    const t = totals();
+    document.getElementById('sub').textContent  = `Rs. ${t.sub}`;
+    document.getElementById('vat').textContent  = `Rs. ${t.vat}`;
+    document.getElementById('total').textContent= `Rs. ${t.total}`;
+  }
+}
+function openCart(){
+  document.getElementById('cart').classList.remove('closed');
+  document.getElementById('cart-overlay').classList.remove('hidden');
+}
+function closeCart(){
+  document.getElementById('cart').classList.add('closed');
+  document.getElementById('cart-overlay').classList.add('hidden');
+}
+function checkout(){
+  const t = totals();
+  document.getElementById('paid-total').textContent = `Rs. ${t.total}`;
+  document.getElementById('order-id').textContent = Math.floor(Math.random()*9000+1000);
+  closeCart();
+  const m = document.getElementById('modal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+}
+function closeModal(){
+  const m = document.getElementById('modal');
+  m.classList.add('hidden'); m.classList.remove('flex');
+  cart.clear(); updateCartUI(); renderDishes();
+}
+
+// ============== TOAST ==============
+let toastT;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hide');
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>el.classList.add('hide'), 1800);
+}
+
+// ============== RESERVE FORM ==============
+document.getElementById('reserve-form').addEventListener('submit', e => {
+  e.preventDefault();
+  toast('Reservation request received — we\'ll confirm on WhatsApp.');
+  e.target.reset();
+});
+
+// ============== NAV SCROLL FX ==============
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 20) nav.classList.add('shadow-md');
+  else nav.classList.remove('shadow-md');
+});
+
+// ============== REVEAL ON SCROLL ==============
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// ============== INIT ==============
+renderTabs();
+renderDishes();
+updateCartUI();
+</script>
+</body>
+</html>
